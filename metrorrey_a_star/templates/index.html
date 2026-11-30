@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metrorrey - Cálculo de ruta óptima (A*)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container">
+            <h1>Metrorrey · Buscador de ruta óptima (A*)</h1>
+            <p class="subtitle">Líneas 1, 2 y 3 del Metro de Monterrey — Práctica de Inteligencia Artificial</p>
+        </div>
+    </header>
+
+    <main class="container layout">
+        <section class="panel form-panel">
+            <h2>Configurar trayecto</h2>
+            <form method="POST" action="/">
+                <div class="field">
+                    <label for="origin">Estación de origen</label>
+                    <select id="origin" name="origin" required>
+                        {% for st in stations %}
+                            <option value="{{ st.id }}" {% if st.id == origin_id %}selected{% endif %}>
+                                {{ st.name }} ({{ st.lines | join(', ') }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="destination">Estación de destino</label>
+                    <select id="destination" name="destination" required>
+                        {% for st in stations %}
+                            <option value="{{ st.id }}" {% if st.id == destination_id %}selected{% endif %}>
+                                {{ st.name }} ({{ st.lines | join(', ') }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <fieldset class="options-box">
+                    <legend>Factores adicionales en g(n)</legend>
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="rush_hour" {% if options.rush_hour %}checked{% endif %}>
+                        <span>Hora punta (más espera en paradas y transbordos)</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="reduced_mobility" {% if options.reduced_mobility %}checked{% endif %}>
+                        <span>Movilidad reducida (uso de ascensores/rampas en transbordos)</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="avoid_transfers" {% if options.avoid_transfers %}checked{% endif %}>
+                        <span>Minimizar transbordos (penalización extra)</span>
+                    </label>
+                </fieldset>
+
+                <button type="submit" class="btn-primary">Calcular ruta óptima</button>
+            </form>
+
+            {% if error %}
+                <div class="alert-error">{{ error }}</div>
+            {% endif %}
+
+            {% if result %}
+                <div class="summary-box">
+                    <h3>Resumen del trayecto</h3>
+                    <div class="metrics">
+                        <div class="metric">
+                            <span class="metric-label">Tiempo estimado</span>
+                            <span class="metric-value">{{ "%.1f"|format(result.total_time_min) }} min</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Distancia</span>
+                            <span class="metric-value">{{ "%.2f"|format(result.total_distance_km) }} km</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Paradas</span>
+                            <span class="metric-value">{{ result.num_stops }}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Transbordos</span>
+                            <span class="metric-value">{{ result.num_transfers }}</span>
+                        </div>
+                    </div>
+                    <p class="tech-meta">
+                        Nodos expandidos por A*: <strong>{{ result.nodes_expanded }}</strong> ·
+                        Heurística inicial h(origen): <strong>{{ "%.2f"|format(result.heuristic_initial_min) }} min</strong>
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="panel map-panel">
+            <div class="map-header">
+                <h2>Plano de la red (L1, L2 y L3)</h2>
+                <div class="legend">
+                    <span><i class="dot" style="background:#eab308"></i> L1</span>
+                    <span><i class="dot" style="background:#16a34a"></i> L2</span>
+                    <span><i class="dot" style="background:#dc2626"></i> L3</span>
+                    <span><i class="dot dot-transfer"></i> Transbordo</span>
+                </div>
+            </div>
+
+            <div class="svg-wrapper">
+                <svg viewBox="0 0 920 560" class="metro-svg" role="img" aria-label="Plano de Metrorrey">
+                    {% for seg in svg_data.segments %}
+                        <line
+                            x1="{{ seg.x1 }}" y1="{{ seg.y1 }}"
+                            x2="{{ seg.x2 }}" y2="{{ seg.y2 }}"
+                            stroke="{{ seg.color }}"
+                            stroke-width="{{ 7 if seg.active else 4 }}"
+                            stroke-linecap="round"
+                            opacity="{{ 1.0 if (not svg_data.has_route or seg.active) else 0.22 }}"
+                        />
+                    {% endfor %}
+
+                    {% for node in svg_data.nodes %}
+                        <g opacity="{{ 1.0 if (not svg_data.has_route or node.active) else 0.35 }}">
+                            {% if node.is_origin or node.is_destination %}
+                                <circle cx="{{ node.x }}" cy="{{ node.y }}" r="10" fill="none" stroke="#111827" stroke-width="2.5" />
+                            {% endif %}
+                            <circle
+                                cx="{{ node.x }}" cy="{{ node.y }}"
+                                r="{{ 6.5 if node.is_transfer_station else 5 }}"
+                                fill="{{ '#ffffff' if node.is_transfer_station else node.color }}"
+                                stroke="{{ '#111827' if node.is_transfer_station else '#ffffff' }}"
+                                stroke-width="2"
+                            />
+                            <text
+                                x="{{ node.label_x }}" y="{{ node.label_y }}"
+                                text-anchor="{{ node.anchor }}"
+                                class="station-label {% if node.active %}station-label-active{% endif %}"
+                            >
+                                {{ node.name }}
+                            </text>
+                        </g>
+                    {% endfor %}
+                </svg>
+            </div>
+        </section>
+    </main>
+
+    {% if result %}
+    <section class="container">
+        <div class="panel">
+            <h2>Itinerario paso a paso</h2>
+            <table class="route-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Estación</th>
+                        <th>Línea</th>
+                        <th>Tramo</th>
+                        <th>Acumulado g(n)</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for step in result.steps %}
+                        <tr class="{% if step.action == 'transfer' %}row-transfer{% endif %}">
+                            <td>{{ loop.index }}</td>
+                            <td><strong>{{ step.station_name }}</strong></td>
+                            <td>
+                                <span class="badge" style="background: {{ step.line_color }}; color: {{ '#1f2937' if step.line_id == 'L1' else '#ffffff' }};">
+                                    {{ step.line_name }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if step.action == 'start' %}
+                                    Inicio
+                                {% else %}
+                                    +{{ "%.2f"|format(step.step_cost_min) }} min
+                                {% endif %}
+                            </td>
+                            <td>{{ "%.2f"|format(step.cumulative_min) }} min</td>
+                            <td>{{ step.note }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+</body>
+</html>

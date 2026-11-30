@@ -1,0 +1,271 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f4f5f7;
+    color: #1f2937;
+    line-height: 1.5;
+    padding-bottom: 2.5rem;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #d1d5db;
+    padding: 1.1rem 0;
+    margin-bottom: 1.25rem;
+}
+
+.topbar h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+    margin-bottom: 1.25rem;
+}
+
+.panel {
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 1.1rem;
+}
+
+.panel h2 {
+    font-size: 1.05rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0.45rem;
+}
+
+.field {
+    margin-bottom: 0.85rem;
+}
+
+.field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.field select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #9ca3af;
+    border-radius: 4px;
+    background-color: #ffffff;
+    font-size: 0.92rem;
+}
+
+.options-box {
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.7rem;
+    margin: 0.9rem 0;
+}
+
+.options-box legend {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4b5563;
+    padding: 0 0.3rem;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.45rem;
+    cursor: pointer;
+}
+
+.checkbox-row:last-child {
+    margin-bottom: 0;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    background-color: #1f2937;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #374151;
+}
+
+.alert-error {
+    margin-top: 0.9rem;
+    padding: 0.65rem;
+    background-color: #fee2e2;
+    border: 1px solid #ef4444;
+    color: #991b1b;
+    border-radius: 4px;
+    font-size: 0.88rem;
+}
+
+.summary-box {
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.summary-box h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.65rem;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+}
+
+.metric {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.5rem;
+}
+
+.metric-label {
+    display: block;
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.metric-value {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.tech-meta {
+    font-size: 0.8rem;
+    color: #4b5563;
+}
+
+.map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 0.45rem;
+}
+
+.map-header h2 {
+    margin-bottom: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.legend {
+    display: flex;
+    gap: 0.85rem;
+    font-size: 0.82rem;
+    color: #374151;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 3px;
+}
+
+.dot-transfer {
+    background-color: #ffffff;
+    border: 2px solid #111827;
+}
+
+.svg-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.metro-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background-color: #fafafa;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+}
+
+.station-label {
+    font-size: 10px;
+    fill: #374151;
+    user-select: none;
+}
+
+.station-label-active {
+    font-weight: 700;
+    fill: #111827;
+}
+
+.route-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.route-table th,
+.route-table td {
+    text-align: left;
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.route-table th {
+    background-color: #f9fafb;
+    font-weight: 600;
+}
+
+.row-transfer {
+    background-color: #fefce8;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}
